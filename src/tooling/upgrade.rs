@@ -14,7 +14,7 @@ const MAX_SOURCE_ARCHIVE_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_SOURCE_ARCHIVE_ENTRIES: usize = 100_000;
 const MAX_RELEASE_DOWNLOAD_BYTES: u64 = 1024 * 1024 * 1024;
 fn get_repo() -> String {
-    env::var("PIT_UPSTREAM_REPO").unwrap_or_else(|_| "ecnivslabs/olive".to_string())
+    env::var("PIT_UPSTREAM_REPO").unwrap_or_else(|_| "ecnivs/olive-lang".to_string())
 }
 
 /// Release asset name for the `pit` binary itself on this host, e.g.

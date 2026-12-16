@@ -16,7 +16,7 @@ const { id = 'install', dark = false } = Astro.props;
     <button type="button" role="tab" aria-selected="false" aria-controls={`${id}-windows`} id={`${id}-tab-windows`} data-os="windows">Windows</button>
   </div>
   <div role="tabpanel" id={`${id}-unix`} aria-labelledby={`${id}-tab-unix`} class="install-panel" data-os="unix">
-    <div class="install"><span class="prompt">$</span>curl -sSL https://raw.githubusercontent.com/ecnivslabs/olive/master/install.sh | sh</div>
+    <div class="install"><span class="prompt">$</span>curl -sSL https://raw.githubusercontent.com/ecnivs/olive-lang/master/install.sh | sh</div>
   </div>
   <div role="tabpanel" id={`${id}-windows`} aria-labelledby={`${id}-tab-windows`} class="install-panel" data-os="windows" hidden>
     <p class="win-steps">

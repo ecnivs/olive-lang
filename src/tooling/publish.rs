@@ -13,7 +13,7 @@ mod registry;
 const MAX_ARCHIVE_BYTES: usize = 10 * 1024 * 1024;
 const MAX_TAR_BYTES: usize = 512 * 1024 * 1024;
 
-const REGISTRY_REPO: &str = "ecnivslabs/pit-registry";
+const REGISTRY_REPO: &str = "ecnivs/pit-registry";
 
 struct GhClient {
     token: String,

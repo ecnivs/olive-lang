@@ -5,7 +5,7 @@ use std::io::{Read, Write};
 use std::net::IpAddr;
 use std::path::PathBuf;
 
-const DEFAULT_REGISTRY: &str = "https://raw.githubusercontent.com/ecnivslabs/pit-registry/master";
+const DEFAULT_REGISTRY: &str = "https://raw.githubusercontent.com/ecnivs/pit-registry/master";
 const MAX_REGISTRY_BYTES: usize = 4 * 1024 * 1024;
 const MAX_CACHE_BYTES: usize = MAX_REGISTRY_BYTES * 6 + MAX_URL_BYTES + 128;
 const MAX_URL_BYTES: usize = 8 * 1024;

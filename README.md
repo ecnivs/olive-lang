@@ -1,16 +1,16 @@
 <img width="1452" height="352" alt="olive_logo" src="https://github.com/user-attachments/assets/4e8923b3-0943-4a8f-b288-8abf497b900d" />
 
 <p align="center">
-  <a href="https://github.com/ecnivslabs/olive/stargazers">
-    <img src="https://img.shields.io/github/stars/ecnivslabs/olive?style=flat-square">
+  <a href="https://github.com/ecnivs/olive-lang/stargazers">
+    <img src="https://img.shields.io/github/stars/ecnivs/olive-lang?style=flat-square">
   </a>
-  <a href="https://github.com/ecnivslabs/olive/issues">
-    <img src="https://img.shields.io/github/issues/ecnivslabs/olive?style=flat-square">
+  <a href="https://github.com/ecnivs/olive-lang/issues">
+    <img src="https://img.shields.io/github/issues/ecnivs/olive-lang?style=flat-square">
   </a>
-  <a href="https://github.com/ecnivslabs/olive/blob/master/LICENSE">
-    <img src="https://img.shields.io/github/license/ecnivslabs/olive?style=flat-square">
+  <a href="https://github.com/ecnivs/olive-lang/blob/master/LICENSE">
+    <img src="https://img.shields.io/github/license/ecnivs/olive-lang?style=flat-square">
   </a>
-  <img src="https://img.shields.io/github/languages/top/ecnivslabs/olive?style=flat-square">
+  <img src="https://img.shields.io/github/languages/top/ecnivs/olive-lang?style=flat-square">
 </p>
 
 [Olive](https://olive.ecnivs.com) is an indentation-based systems programming language. It compiles directly to native code via Cranelift, manages memory through compile-time inferred ownership without a garbage collector or lifetime annotations, and provides direct interop with C, Rust, and Python.
@@ -115,10 +115,10 @@ Errors pinpoint source locations with carets and built-in remediation via `pit e
 **Linux and macOS:**
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/ecnivslabs/olive/master/install.sh | sh
+curl -sSL https://raw.githubusercontent.com/ecnivs/olive-lang/master/install.sh | sh
 ```
 
-**Windows:** download from the [releases page](https://github.com/ecnivslabs/olive/releases/latest).
+**Windows:** download from the [releases page](https://github.com/ecnivs/olive-lang/releases/latest).
 
 Then:
 

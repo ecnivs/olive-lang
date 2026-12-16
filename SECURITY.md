@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report privately through GitHub Security Advisories: go to the
-[Security tab](https://github.com/ecnivslabs/olive/security) and click
+[Security tab](https://github.com/ecnivs/olive-lang/security) and click
 "Report a vulnerability". Do not open a public issue for suspected
 vulnerabilities.
 

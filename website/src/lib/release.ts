@@ -27,7 +27,7 @@ export interface ReleaseInfo {
   source: ReleaseAsset | null;
 }
 
-const REPO = 'ecnivslabs/olive';
+const REPO = 'ecnivs/olive-lang';
 const LATEST_BASE = `https://github.com/${REPO}/releases/latest/download`;
 
 const FALLBACK: ReleaseInfo = {

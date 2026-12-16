@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -e
 
-REPO="ecnivslabs/olive"
+REPO="ecnivs/olive-lang"
 BIN="pit"
 INSTALL_DIR="${OLIVE_INSTALL_DIR:-$HOME/.local/bin}"
 

@@ -18,7 +18,7 @@ const windowsArchs = release.archs.filter((a) => a.os === 'windows');
       <h1>Get the toolchain.</h1>
       <p class="sub">
         One command installs the right build for your machine automatically.
-        {version && <> Current release <a href="https://github.com/ecnivslabs/olive/releases/latest">{version}</a>.</>}
+        {version && <> Current release <a href="https://github.com/ecnivs/olive-lang/releases/latest">{version}</a>.</>}
       </p>
       <p class="upgrade-note">Already have Olive? Just run <code>pit upgrade</code>.</p>
     </section>
@@ -31,7 +31,7 @@ const windowsArchs = release.archs.filter((a) => a.os === 'windows');
 
       <div class="os-panel" data-os="unix">
         <p class="panel-label">Recommended</p>
-        <div class="install"><span class="prompt">$</span>curl -sSL https://raw.githubusercontent.com/ecnivslabs/olive/master/install.sh | sh</div>
+        <div class="install"><span class="prompt">$</span>curl -sSL https://raw.githubusercontent.com/ecnivs/olive-lang/master/install.sh | sh</div>
         <p class="hint">Detects your OS and CPU architecture and installs the matching build to <code>~/.local/bin</code>.</p>
 
         {unixArchs.length > 0 && (
@@ -96,7 +96,7 @@ const windowsArchs = release.archs.filter((a) => a.os === 'windows');
         <p>Grab the source for the current release, or clone the repository directly for the latest commit.</p>
         <div class="source-links">
           {source && <a class="asset" href={source.url}>{source.name}</a>}
-          <a class="asset" href="https://github.com/ecnivslabs/olive">github.com/ecnivslabs/olive</a>
+          <a class="asset" href="https://github.com/ecnivs/olive-lang">github.com/ecnivs/olive-lang</a>
         </div>
       </div>
     </section>

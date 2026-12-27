@@ -479,8 +479,11 @@ impl TypeChecker {
                             | Type::U32
                             | Type::U64
                             | Type::Usize
-                            | Type::IntegerLiteral(_)
-                            | Type::Bool => false,
+                            | Type::IntegerLiteral(_) => false,
+                            // `-True`/`~True` would produce a non-bool word
+                            // (e.g. -1) still typed `bool`; bools support
+                            // only `and`/`or`/`not`.
+                            Type::Bool => true,
                             Type::Float | Type::F32 | Type::FloatLiteral(_) => {
                                 matches!(op, UnaryOp::BitNot)
                             }
@@ -3816,7 +3819,6 @@ impl TypeChecker {
                     | Type::U64
                     | Type::Usize
                     | Type::IntegerLiteral(_)
-                    | Type::Bool
             )
         }
         fn is_float(t: &Type) -> bool {
@@ -3850,6 +3852,12 @@ impl TypeChecker {
             }
             diag
         };
+        // `True + True` previously unified as `bool` and produced the raw
+        // word 2, which branches as false (exact-1 switch) but prints as
+        // True (any-nonzero). Reject bool arithmetic outright.
+        if matches!(l, Type::Bool) || matches!(r, Type::Bool) {
+            return Some(err(Some("booleans support only `and`, `or`, and `not`")));
+        }
         if is_int(l) && is_int(r) {
             return None;
         }

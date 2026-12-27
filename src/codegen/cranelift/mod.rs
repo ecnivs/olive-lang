@@ -633,6 +633,7 @@ pub(super) static SYMBOL_MAP: &[(&str, &[u8])] = &[
     ("__olive_pool_run_sync", b"olive_pool_run_sync\0"),
     ("__olive_pool_size", b"olive_pool_size\0"),
     ("__olive_pow", b"olive_pow\0"),
+    ("__olive_pow_u64", b"olive_pow_u64\0"),
     ("__olive_pow_float", b"olive_pow_float\0"),
     ("__olive_print_bool", b"olive_print_bool\0"),
     ("__olive_print_float", b"olive_print_float\0"),

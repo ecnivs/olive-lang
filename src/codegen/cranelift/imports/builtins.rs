@@ -557,6 +557,7 @@ pub(super) static KNOWN_RUNTIME_IMPORTS: [&str; 732] = [
     "__olive_pool_run_sync",
     "__olive_pool_size",
     "__olive_pow",
+    "__olive_pow_u64",
     "__olive_print_any",
     "__olive_print_enum",
     "__olive_print_float",

@@ -638,8 +638,10 @@ impl Spec {
             precision: None,
             ty: None,
         };
+        let mut fill_explicit = false;
         if chars.len() >= 2 && matches!(chars[1], '<' | '>' | '=' | '^') {
             spec.fill = chars[0];
+            fill_explicit = true;
             spec.align = Some(chars[1]);
             i = 2;
         } else if !chars.is_empty() && matches!(chars[0], '<' | '>' | '=' | '^') {
@@ -658,6 +660,8 @@ impl Spec {
             spec.zero = true;
             if spec.align.is_none() {
                 spec.align = Some('=');
+            }
+            if !fill_explicit {
                 spec.fill = '0';
             }
             i += 1;
@@ -785,6 +789,67 @@ fn fmt_spec_uint(v: u64, spec: &Spec) -> String {
     pad(digits, sign_str(false, spec), prefix, spec)
 }
 
+fn strip_trailing_zeros(s: &mut String) {
+    if s.contains('.') {
+        while s.ends_with('0') {
+            s.pop();
+        }
+        if s.ends_with('.') {
+            s.pop();
+        }
+    }
+}
+
+fn fmt_general(mag: f64, prec: usize, alt: bool, upper: bool) -> String {
+    if !mag.is_finite() {
+        return match (mag.is_nan(), upper) {
+            (true, true) => "NAN".to_string(),
+            (true, false) => "nan".to_string(),
+            (false, true) => "INF".to_string(),
+            (false, false) => "inf".to_string(),
+        };
+    }
+    let p = prec.max(1);
+    if mag == 0.0 {
+        let mut s = format!("{mag:.*}", p - 1);
+        if alt {
+            if !s.contains('.') {
+                s.push('.');
+            }
+        } else {
+            strip_trailing_zeros(&mut s);
+        }
+        return s;
+    }
+    let sci = format!("{mag:.exp$e}", exp = p - 1);
+    let (mantissa, exp_str) = sci.split_once('e').unwrap();
+    let exp: i32 = exp_str.parse().unwrap_or(0);
+    if (-4..p as i32).contains(&exp) {
+        let decimals = (p as i32 - 1 - exp) as usize;
+        let mut s = format!("{mag:.*}", decimals);
+        if alt {
+            if !s.contains('.') {
+                s.push('.');
+            }
+        } else {
+            strip_trailing_zeros(&mut s);
+        }
+        s
+    } else {
+        let mut mantissa = mantissa.to_string();
+        if alt {
+            if !mantissa.contains('.') {
+                mantissa.push('.');
+            }
+        } else {
+            strip_trailing_zeros(&mut mantissa);
+        }
+        let e_char = if upper { 'E' } else { 'e' };
+        let sign = if exp < 0 { '-' } else { '+' };
+        format!("{mantissa}{e_char}{sign}{:02}", exp.abs())
+    }
+}
+
 fn fmt_spec_float(v: f64, spec: &Spec) -> String {
     let neg = v.is_sign_negative() && (v != 0.0 || spec.sign != '-');
     let mag = v.abs();
@@ -793,10 +858,8 @@ fn fmt_spec_float(v: f64, spec: &Spec) -> String {
         Some('e') => format!("{mag:.prec$e}"),
         Some('E') => format!("{mag:.prec$E}"),
         Some('%') => format!("{:.*}%", prec, mag * 100.0),
-        Some('g') | Some('G') => {
-            let p = spec.precision.unwrap_or(6).max(1);
-            format!("{mag:.*}", p)
-        }
+        Some('g') => fmt_general(mag, spec.precision.unwrap_or(6), spec.alt, false),
+        Some('G') => fmt_general(mag, spec.precision.unwrap_or(6), spec.alt, true),
         _ => {
             if spec.precision.is_some() || spec.ty == Some('f') || spec.ty == Some('F') {
                 format!("{mag:.prec$}")
@@ -1001,6 +1064,37 @@ mod tests {
     fn fmt_enum_null_value_walks_whole_descriptor() {
         let d = enum_desc();
         assert_eq!(format_desc(0, d.as_ptr() as i64), "");
+    }
+
+    #[test]
+    fn fmt_spec_float_g_uses_significant_digits() {
+        let cases = [
+            (0.00001234, ".2g", "1.2e-05"),
+            (1234567.0, ".2g", "1.2e+06"),
+            (1.5, ".2G", "1.5"),
+            (100000.0, "g", "100000"),
+            (1000000.0, "g", "1e+06"),
+            (0.0001, "g", "0.0001"),
+            (0.00001, "g", "1e-05"),
+            (1.23456789, "g", "1.23457"),
+            (0.0, "g", "0"),
+            (0.0, "#g", "0.00000"),
+            (1000000.0, "#.1g", "1.e+06"),
+            (1.0, "#.1g", "1."),
+        ];
+        for (v, spec, want) in cases {
+            assert_eq!(fmt_spec_float(v, &Spec::parse(spec)), want, "{v} {spec}");
+        }
+    }
+
+    #[test]
+    fn fmt_spec_zero_fill_keeps_explicit_align() {
+        assert_eq!(fmt_spec_int(42, &Spec::parse(">08")), "00000042");
+        assert_eq!(fmt_spec_int(42, &Spec::parse("<08")), "42000000");
+        assert_eq!(fmt_spec_int(42, &Spec::parse("^08")), "00042000");
+        assert_eq!(fmt_spec_int(-42, &Spec::parse(">08")), "00000-42");
+        assert_eq!(fmt_spec_int(-42, &Spec::parse("08")), "-0000042");
+        assert_eq!(fmt_spec_int(42, &Spec::parse("x>08")), "xxxxxx42");
     }
 
     #[path = "format_descriptor_tests.rs"]

@@ -1644,6 +1644,30 @@ pub extern "C" fn olive_pow(base: i64, exp: i64, loc: i64) -> i64 {
     acc
 }
 
+/// Unsigned counterpart of `olive_pow`: exponentiation in `u64` with the
+/// same checked discipline, so results past `i64::MAX` that still fit in
+/// `u64` are not rejected by the signed path.
+#[unsafe(no_mangle)]
+pub extern "C" fn olive_pow_u64(base: u64, exp: u64, loc: i64) -> u64 {
+    let mut acc: u64 = 1;
+    let mut b = base;
+    let mut e = exp;
+    while e > 0 {
+        if e & 1 == 1 {
+            acc = acc
+                .checked_mul(b)
+                .unwrap_or_else(|| crate::panic::olive_overflow_fail(11, base as i64, exp as i64, loc));
+        }
+        e >>= 1;
+        if e > 0 {
+            b = b
+                .checked_mul(b)
+                .unwrap_or_else(|| crate::panic::olive_overflow_fail(11, base as i64, exp as i64, loc));
+        }
+    }
+    acc
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn olive_pow_float(base: f64, exp: f64) -> f64 {
     base.powf(exp)

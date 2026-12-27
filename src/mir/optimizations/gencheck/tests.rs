@@ -185,6 +185,106 @@ fn view_use_after_root_drop_is_checked() {
 }
 
 #[test]
+fn element_view_after_index_store_to_root_is_checked() {
+    // _2 = _1[0]; _1[0] = 1 (frees the element _2 aliases); use _2. The
+    // store must kill _2's proof so the use gets a runtime check instead
+    // of dereferencing the freed element.
+    let mut f = func_of(
+        vec![
+            decl(Type::Int),
+            decl(Type::List(Box::new(heap_ty()))),
+            decl(heap_ty()),
+        ],
+        vec![
+            assign(1, Rvalue::Aggregate(AggregateKind::List, vec![])),
+            assign(
+                2,
+                Rvalue::GetIndex(
+                    Operand::Copy(Local(1)),
+                    Operand::Constant(Constant::Int(0)),
+                    false,
+                ),
+            ),
+            use_stmt(1),
+            use_stmt(2),
+        ],
+    );
+    let p = pass();
+    assert!(p.run(&mut f));
+    assert!(
+        p.diagnostics.borrow().is_empty(),
+        "index store is a may-kill, not a definite E0708"
+    );
+    assert_eq!(
+        count_checks(&f),
+        1,
+        "use after replacing the element is checked"
+    );
+}
+
+#[test]
+fn view_after_attr_store_to_root_is_checked() {
+    let mut f = func_of(
+        vec![
+            decl(Type::Int),
+            decl(Type::Struct("S".into(), vec![], false)),
+            decl(heap_ty()),
+        ],
+        vec![
+            assign(1, Rvalue::Use(Operand::Constant(Constant::Int(0)))),
+            assign(2, Rvalue::GetAttr(Operand::Copy(Local(1)), "f".into())),
+            Statement {
+                kind: StatementKind::SetAttr(
+                    Operand::Copy(Local(1)),
+                    "f".into(),
+                    Operand::Constant(Constant::Int(1)),
+                ),
+                span: sp(),
+            },
+            use_stmt(2),
+        ],
+    );
+    let p = pass();
+    assert!(p.run(&mut f));
+    assert!(p.diagnostics.borrow().is_empty());
+    assert_eq!(
+        count_checks(&f),
+        1,
+        "use after replacing the field is checked"
+    );
+}
+
+#[test]
+fn index_store_to_unrelated_root_keeps_proof() {
+    // _2 = _1[0]; _3[0] = 1 (a different container); use _2. No kill, no
+    // check.
+    let mut f = func_of(
+        vec![
+            decl(Type::Int),
+            decl(Type::List(Box::new(heap_ty()))),
+            decl(heap_ty()),
+            decl(Type::List(Box::new(heap_ty()))),
+        ],
+        vec![
+            assign(1, Rvalue::Aggregate(AggregateKind::List, vec![])),
+            assign(3, Rvalue::Aggregate(AggregateKind::List, vec![])),
+            assign(
+                2,
+                Rvalue::GetIndex(
+                    Operand::Copy(Local(1)),
+                    Operand::Constant(Constant::Int(0)),
+                    false,
+                ),
+            ),
+            use_stmt(3),
+            use_stmt(2),
+        ],
+    );
+    pass().run(&mut f);
+    assert_eq!(count_checks(&f), 0);
+}
+
+#[test]
 fn str_view_after_root_drop_is_checked() {
     // A string view outliving its owner's drop is a suspect too, and its
     // capture goes through the literal-tolerant helper (via codegen). Only

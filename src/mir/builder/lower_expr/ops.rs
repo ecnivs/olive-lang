@@ -1039,7 +1039,14 @@ impl<'a> MirBuilder<'a> {
         span: Span,
         expr_id: usize,
     ) -> Operand {
-        let o = self.lower_expr(operand);
+        let mut o = self.lower_expr(operand);
+        if matches!(op, crate::parser::UnaryOp::Not) {
+            // `not` negates truthiness, not the raw word: an `Any` zero is
+            // boxed nonzero, so it must go through `__olive_any_truthy`
+            // first or `not (0 as Any)` wrongly yields False.
+            let operand_ty = self.get_type(operand.id);
+            o = self.truthify(o, &operand_ty, span);
+        }
         let tmp = self.new_local(self.get_type(expr_id), None, false);
         self.push_statement(
             StatementKind::Assign(tmp, Rvalue::UnaryOp(op.clone(), o)),

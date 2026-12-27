@@ -447,6 +447,19 @@ impl GenCheckInsertion {
                         }
                     }
                 }
+                // A typed index/attr store frees the displaced element, so
+                // any suspect rooted at the store's base may be stale after
+                // it. The runtime check decides: a store to a different
+                // slot leaves the captured generation untouched.
+                StatementKind::SetIndex(obj, _, _, _) | StatementKind::SetAttr(obj, _, _) => {
+                    if let Operand::Copy(base) | Operand::Move(base) = obj {
+                        for (s, &l) in suspects.iter().enumerate() {
+                            if info[l.0].roots.contains(base) {
+                                state[s] = false;
+                            }
+                        }
+                    }
+                }
                 _ => {}
             }
         }
